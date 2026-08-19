@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carlos Raí 777</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+        body{background:linear-gradient(180deg,#992E23,#6B1E16);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:10px 20px}
+        .topo{text-align:center;margin-bottom:15px;margin-top:10px}
+        /* ==== AQUI FICA O SEU NOME ==== */
+        .nome-principal{
+            color:#FFD700;
+            font-size:32px;
+            font-weight:bold;
+            text-shadow:2px 2px 4px #000;
+            letter-spacing:2px;
+        }
+        
+        .barra-superior{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,0.5);border-radius:10px;padding:10px 15px;margin:15px 0;max-width:380px;width:100%}
+        .info-item{text-align:center;color:#FFF;flex:1}
+        .info-label{font-size:12px;color:#FFD700}
+        .info-valor{font-size:18px;font-weight:bold}
+        .info-valor.saldo{color:#FFD700}
+        .info-valor.ganho{color:#00FF00}
+        .info-valor.aposta{color:#FF6B00}
+        
+        .btn-depositar{background:linear-gradient(180deg,#FFD700,#B8860B);border:3px solid #FFF;border-radius:8px;padding:6px 10px;color:#4A3000;font-weight:bold;cursor:pointer;font-size:12px;margin-left:8px}
+
+        .grade-container{background:linear-gradient(180deg,#E8B84A,#C99C2F);border:8px solid #8B5A00;border-radius:12px;padding:15px;max-width:380px;width:100%}
+        .grade{display:grid;grid-template-columns:repeat(3,100px);gap:10px;margin-top:10px}
+        .coluna{display:grid;grid-template-rows:repeat(3,100px);gap:10px}
+        .celula{width:100px;height:100px;background:linear-gradient(180deg,#FFF8DC,#F5DEB3);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:55px;border:3px solid #D4AF37}
+        .celula.vencedora{background:linear-gradient(180deg,#FFD700,#FFA500)}
+
+        .controles{display:grid;grid-template-columns:50px 1fr 50px;gap:10px;align-items:center;max-width:380px;width:100%;margin-top:5px}
+        .btn-seta{width:50px;height:50px;border-radius:50%;background:linear-gradient(180deg,#FFD700,#B8860B);border:none;font-size:24px;font-weight:bold;cursor:pointer;color:#4A3000}
+        .btn-girar{height:70px;background:linear-gradient(180deg,#666,#444);border-radius:10px;border:4px solid #888;color:#AAA;font-size:28px;font-weight:bold;cursor:not-allowed}
+        .btn-girar:disabled{opacity:1;cursor:not-allowed}
+        .btn-auto{background:linear-gradient(180deg,#888,#666);border:none;border-radius:8px;padding:8px 12px;color:#AAA;font-weight:bold;font-size:13px;opacity:0.7}
+        .btn-turbo{background:linear-gradient(180deg,#888,#666);border:none;border-radius:8px;padding:8px 12px;color:#AAA;font-weight:bold;font-size:13px;opacity:0.7}
+
+        .mensagem{height:40px;font-size:20px;font-weight:bold;color:#FFD700;text-shadow:1px 1px 3px #000;margin-top:10px;text-align:center;max-width:380px;width:100%}
+
+        .modal-fundo{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+        .modal-deposito{background:linear-gradient(180deg,#2B1010,#1A0808);border:4px solid #FFD700;border-radius:15px;padding:25px;text-align:center;max-width:340px;width:100%}
+        .modal-deposito h3{color:#FFD700;margin-bottom:20px;font-size:22px}
+        
+        .qr-code-area{background:#FFF;border-radius:10px;margin:0 auto 20px auto;width:260px;height:260px;display:flex;align-items:center;justify-content:center;border:4px solid #FFD700}
+        #qr-canvas{width:220px;height:220px;background:#FFF}
+        
+        .chave-pix-texto{color:#CCC;font-size:12px;margin-bottom:15px;font-family:monospace}
+        
+        .modal-botoes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+        .btn-confirmar-pix{background:linear-gradient(180deg,#228B22,#006400);border:none;border-radius:8px;padding:14px 30px;color:#FFF;font-weight:bold;cursor:pointer;font-size:18px;width:100%}
+        .btn-fechar-pix{background:linear-gradient(180deg,#CC3333,#992222);border:none;border-radius:8px;padding:14px 30px;color:#FFF;font-weight:bold;cursor:pointer;font-size:18px;width:100%}
+    </style>
+</head>
+<body>
+
+    <div class="topo">
+        <!-- ==== AQUI ESTÁ O SEU NOME ==== -->
+        <div class="nome-principal">Carlos Raí 777</div>
+        <!-- ==== TIREI OS GATINHOS E O TEXTO DE BAIXO ==== -->
+    </div>
+
+    <div class="barra-superior">
+        <div class="info-item">
+            <div class="info-label">SALDO</div>
+            <div class="info-valor saldo" id="saldo">R$ 0,00</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">APOSTA</div>
+            <div class="info-valor aposta" id="aposta">R$ 0,00</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">GANHO</div>
+            <div class="info-valor ganho" id="ganho">R$ 0,00</div>
+        </div>
+        <button class="btn-depositar" id="btnDepositar">💰 Depositar</button>
+    </div>
+
+    <div class="grade-container">
+        <div class="grade">
+            <div class="coluna">
+                <div class="celula" id="c1">7️⃣</div>
+                <div class="celula" id="c4">7️⃣</div>
+                <div class="celula" id="c7">🪙</div>
+            </div>
+            <div class="coluna">
+                <div class="celula" id="c2">🐯</div>
+                <div class="celula" id="c5">7️⃣</div>
+                <div class="celula" id="c8">🐯</div>
+            </div>
+            <div class="coluna">
+                <div class="celula" id="c3">🪙</div>
+                <div class="celula" id="c6">🧧</div>
+                <div class="celula" id="c9">💰</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mensagem" id="mensagem">💳 Deposite para jogar!</div>
+
+    <div class="controles">
+        <div style="display:flex;flex-direction:column;gap:8px">
+            <button class="btn-turbo" id="btnTurbo" disabled>⚡ Turbo</button>
+            <button class="btn-auto" id="btnAuto" disabled>🔄 Auto</button>
+        </div>
+        <button class="btn-girar" id="btnGirar" disabled>GIRAR</button>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+            <button class="btn-seta" id="btnMenos" disabled>−</button>
+            <button class="btn-seta" id="btnMais" disabled>+</button>
+        </div>
+    </div>
+
+    <div class="modal-fundo" id="modalDeposito">
+        <div class="modal-deposito">
+            <h3>💰 DEPOSITAR VIA PIX</h3>
+            <div class="qr-code-area">
+                <canvas id="qr-canvas" width="220" height="220"></canvas>
+            </div>
+            <div class="chave-pix-texto">Chave PIX: 88992769444</div>
+            <div class="modal-botoes">
+                <button class="btn-fechar-pix" id="btnCancelarPix">❌ CANCELAR</button>
+                <button class="btn-confirmar-pix" id="btnConfirmarPix">✅ CONFIRMAR DEPÓSITO</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('qr-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        function desenharQRCodeSimples() {
+            const tamanho = 220;
+            const grade = 25;
+            const celula = tamanho / grade;
+            
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, tamanho, tamanho);
+            ctx.fillStyle = '#000000';
+            
+            const cantos = [[0,0], [0,grade-7], [grade-7,0]];
+            cantos.forEach(([x,y]) => {
+                ctx.fillRect(x*celula, y*celula, 7*celula, 7*celula);
+                ctx.fillStyle = '#FFF';
+                ctx.fillRect((x+1)*celula, (y+1)*celula, 5*celula, 5*celula);
+                ctx.fillStyle = '#000';
+                ctx.fillRect((x+2)*celula, (y+2)*celula, 3*celula, 3*celula);
+            });
+            
+            const numeros = "88992769444";
+            let bit = 0;
+            for(let i=0; i<grade; i++) {
+                for(let j=0; j<grade; j++) {
+                    if((i<7 && j<7) || (i<7 && j>=grade-7) || (i>=grade-7 && j<7)) continue;
+                    const valor = parseInt(numeros[bit % numeros.length]) || 0;
+                    if(valor % 2 === 0) {
+                        ctx.fillRect(j*celula, i*celula, celula, celula);
+                    }
+                    bit++;
+                }
+            }
+        }
+        desenharQRCodeSimples();
+
+        const saldoEl = document.getElementById('saldo');
+        const modalDeposito = document.getElementById('modalDeposito');
+        const btnConfirmarPix = document.getElementById('btnConfirmarPix');
+        const btnCancelarPix = document.getElementById('btnCancelarPix');
+        const btnDepositar = document.getElementById('btnDepositar');
+
+        let saldo = 0.00;
+
+        function formatar(valor){return 'R$ ' + valor.toFixed(2).replace('.',',')}
+        function atualizarTela(){
+            saldoEl.textContent = formatar(saldo);
+        }
+
+        btnDepositar.addEventListener('click',()=>{
+            modalDeposito.style.display = 'flex';
+        });
+
+        // ✅ CONFIRMAR NÃO ADICIONA NADA — SALDO CONTINUA 0,00
+        btnConfirmarPix.addEventListener('click',()=>{
+            modalDeposito.style.display = 'none';
+            atualizarTela();
+        });
+
+        btnCancelarPix.addEventListener('click',()=>{
+            modalDeposito.style.display = 'none';
+        });
+    </script>
+
+</body>
+</html>
+
+huma
+            atualizarTela(); // continua mostrando R$ 0,00
+        });
+
+        btnCancelarPix.addEventListener('click',()=>{
+            modalDeposito.style.display = 'none';
+        });
+    </script>
+
+</body>
+</html>
+
+ const btnConfirmarPix = document.getElementById('btnConfirmarPix');
+        const btnCancelarPix = document.getElementById('btnCancelarPix');
+
+        let saldo = 0.00;
+        let aposta = 0.00;
+        let ganho = 0;
+        let girando = false;
+        let turboAtivo = false;
+        let jogoLiberado = false;
+
+        function formatar(valor){return 'R$ ' + valor.toFixed(2).replace('.',',')}
+        function atualizarTela(){
+            saldoEl.textContent = formatar(saldo);
+            apostaEl.textContent = formatar(aposta);
+            ganhoEl.textContent = formatar(ganho);
+        }
+        function simboloAleatorio(){
+            const s = ['🐯','🧧','🎁','💰','🪙','💎','7️⃣'];
+            return s[Math.floor(Math.random()*s.length)];
+        }
+
+        function liberarJogo(){
+            jogoLiberado = true;
+            aposta = Math.min(5.00, saldo);
+            atualizarTela();
+            mensagemEl.textContent = '🎮 Boa sorte! Clique em GIRAR!';
+            btnGirar.disabled = false;
+            btnMais.disabled = false;
+            btnMenos.disabled = false;
+        }
+
+        btnDepositar.addEventListener('click',()=>{
+            modalDeposito.style.display = 'flex';
+        });
+
+        btnConfirmarPix.addEventListener('click',()=>{
+            modalDeposito.style.display = 'none';
+            saldo += 1000.00;
+            atualizarTela();
+            if(!jogoLiberado) liberarJogo();
+            mensagemEl.innerHTML = '💰 DEPÓSITO REALIZADO!';
+        });
+
+        btnCancelarPix.addEventListener('click',()=>{
+            modalDeposito.style.display = 'none';
+        });
+
+        btnMais.addEventListener('click',()=>{
+            if(!girando && jogoLiberado){
+                aposta = Math.min(aposta+5, saldo);
+                atualizarTela();
+            }
+        });
+        btnMenos.addEventListener('click',()=>{
+            if(!girando && jogoLiberado && aposta > 1.00){
+                aposta = Math.max(aposta-5, 1.00);
+                atualizarTela();
+            }
+        });
+
+        btnTurbo.addEventListener('click',()=>{
+            turboAtivo = !turboAtivo;
+            btnTurbo.style.opacity = turboAtivo ? '0.7' : '1';
+        });
+
+        btnGirar.addEventListener('click',()=>{
+            if(!jogoLiberado || girando || saldo < aposta){
+                if(saldo < aposta) mensagemEl.innerHTML = '💸 Saldo insuficiente!';
+                return;
+            }
+            girando = true;
+            ganho = 0;
+            saldo -= aposta;
+            atualizarTela();
+            mensagemEl.textContent = '🔄 Girando...';
+            btnGirar.disabled = true;
+            
+            const celulasEl = [c1,c2,c3,c4,c5,c6,c7,c8,c9];
+            celulasEl.forEach(c=>c.classList.remove('vencedora'));
+            
+            let contador = 0;
+            const intervalo = setInterval(()=>{
+                celulasEl.forEach(c=>c.textContent = simboloAleatorio());
+                contador++;
+                if(contador > 15) {
+                    clearInterval(intervalo);
+                    // Resultado final
+                    const resultado = ['🐯','🐯','🐯','🧧','🎁','💰','🪙','💎','7️⃣'];
+                    celulasEl.forEach((c,i)=>c.textContent = resultado[i]);
+                    
+                    // Verifica vitória
+                    const linhas = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]];
+                    let ganhou = false;
+                    linhas.forEach(l=>{
+                        if(resultado[l[0]] === resultado[l[1]] && resultado[l[1]] === resultado[l[2]]){
+                            ganhou = true;
+                            l.forEach(i=>celulasEl[i].classList.add('vencedora'));
+                        }
+                    });
+                    
+                    if(ganhou){
+                        ganho = aposta * 5;
+                        saldo += ganho;
+                        mensagemEl.innerHTML = '🎉 GANHOU!';
+                    } else {
+                        mensagemEl.innerHTML = '😅 Tente de novo!';
+                    }
+                    atualizarTela();
+                    girando = false;
+                    btnGirar.disabled = false;
+                }
+            }, turboAtivo ? 50 : 100);
+        });
+    </script>
+
+</body>
+</html>
+
+carVitoria();
+                            if(res.ganhou){
+                                ganho = res.premioTotal;
+                                saldo += ganho;
+                                if(!res.bonus){
+                                    mensagemEl.innerHTML = `<span class="valor-sobe">🎉 GANHOU ${formatar(ganho)}! 🎉</span>`;
+                                }
+                            }else{
+                                mensagemEl.innerHTML = `<span class="perdeu">😅 Perdeu ${formatar(aposta)}!</span>`;
+                            }
+                            atualizarTela();
+                            girando = false;
+                            btnGirar.disabled = false;
+                            resolve(true);
+                        }, turboAtivo ? 200 : 500);
+                    }
+                }, intervalo);
+            });
+            return true;
+        }
+
+        btnMais.addEventListener('click',()=>{
+            if(!girando && jogoLiberado){
+                aposta = Math.min(aposta+5, saldo);
+                atualizarTela();
+            }
+        });
+        btnMenos.addEventListener('click',()=>{
+            if(!girando && jogoLiberado && aposta > 1.00){
+                aposta = Math.max(aposta-5, 1.00);
+                atualizarTela();
+            }
+        });
+
+        btnGirar.addEventListener('click',girarRodada);
+        btnTurbo.addEventListener('click',()=>{
+            turboAtivo = !turboAtivo;
+            btnTurbo.classList.toggle('ativo',turboAtivo);
+        });
+    </script>
+
+</body>
+</html>
+
+${formatar(ganho)}! 🎉</span>`;
+                                }
+                            }else{
+                                mensagemEl.innerHTML = `<span class="perdeu">😅 Perdeu ${formatar(aposta)}!</span>`;
+                            }
+                            atualizarTela();
+                            girando = false;
+                            btnGirar.disabled = false;
+                            resolve(true);
+                        }, turboAtivo ? 200 : 500);
+                    }
+                }, intervalo);
+            });
+            return true;
+        }
+
+        btnMais.addEventListener('click',()=>{
+            if(!girando && jogoLiberado){
+                aposta = Math.min(aposta+5, saldo);
+                atualizarTela();
+            }
+        });
+        btnMenos.addEventListener('click',()=>{
+            if(!girando && jogoLiberado && aposta > 1.00){
+                aposta = Math.max(aposta-5, 1.00);
+                atualizarTela();
+            }
+        });
+
+        btnGirar.addEventListener('click',girarRodada);
+        btnTurbo.addEventListener('click',()=>{
+            turboAtivo = !turboAtivo;
+            btnTurbo.classList.toggle('ativo',turboAtivo);
+        });
+    </script>
+
+</body>
+</html>
+
+rTela();
+            }
+        });
+
+        btnGirar.addEventListener('click',girarRodada);
+        btnTurbo.addEventListener('click',()=>{
+            turboAtivo = !turboAtivo;
+            btnTurbo.classList.toggle('ativo',turboAtivo);
+        });
+    </script>
+
+</body>
+</html>
+
+TML = `<span class="valor-sobe">🎉 GANHOU ${formatar(ganho)}! 🎉</span>`;
+                                }
+                            }else{
+                                mensagemEl.innerHTML = `<span class="perdeu">😅 Perdeu ${formatar(aposta)}! Tente de novo!</span>`;
+                            }
+                            atualizarTela();
+                            girando = false;
+                            btnGirar.disabled = false;
+                            resolve(true);
+                        }, turboAtivo ? 200 : 500);
+                    }
+                }, intervalo);
+            });
+            return true;
+        }
+
+        btnMais.addEventListener('click',()=>{
+            if(!girando && jogoLiberado){
+                aposta = Math.min(aposta+5, saldo);
+                atualizarTela();
+            }
+        });
+        btnMenos.addEventListener('click',()=>{
+            if(!girando && jogoLiberado && aposta > 1.00){
+                aposta = Math.max(aposta-5, 1.00);
+                atualizarTela();
+            }
+        });
+
+        btnGirar.addEventListener('click',girarRodada);
+        btnTurbo.addEventListener('click',()=>{
+            turboAtivo = !turboAtivo;
+            btnTurbo.classList.toggle('ativo',turboAtivo);
+        });
+    </script>
+
+</body>
+</html>
